@@ -1,0 +1,49 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex"><title>Ключ от ворот</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;700&family=Marck+Script&display=swap');
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(circle at 50% 30%,#3a0f16,#0d1214 75%);color:#ece6dc;font:500 20px/1.5 "Cormorant Garamond",Georgia,serif;text-align:center;padding:calc(24px + env(safe-area-inset-top)) 20px calc(40px + env(safe-area-inset-bottom))}
+main{max-width:420px;margin:auto;position:relative}
+h1{font:400 34px "Marck Script",cursive;color:#e3b64f;margin:8px 0}
+.gate{border:2px solid #05070a;outline:1px solid #6d6a68;border-radius:200px 200px 8px 8px;background:#090b0ecc;padding:64px 22px 28px;margin-top:20px}
+.bat{font-size:52px}
+input,button,a.gift{width:100%;font:inherit;border-radius:8px;padding:12px;margin-top:12px;text-align:center;display:block}
+input{background:#141a1d;color:inherit;border:1px solid #6d6a68}
+button,a.gift{background:#7a1622;color:#fff;border:1px solid #e3b64f;text-decoration:none}
+:focus-visible{outline:3px solid #e3b64f}
+#msg{min-height:30px;color:#e79a9a}
+.s{position:fixed;top:-20px;color:#fff;opacity:.35;pointer-events:none;animation:f linear infinite}
+@keyframes f{to{transform:translateY(110vh)}}
+@media(prefers-reduced-motion:reduce){.s{display:none}}
+</style></head><body><main>
+<h1>Милая моя девочка</h1>
+<p>За этими воротами тебя ждёт подарок. Открой пять замков.</p>
+<div class="gate"><div class="bat">🦇🌹</div><div id="box">
+<p id="n"></p><p id="q"></p>
+<input id="a" autocomplete="off" aria-label="Ответ">
+<button id="go">Открыть замок</button><p id="msg" role="status"></p></div></div></main>
+<script>
+const Q=[["Когда мы впервые познакомились?","Например: 1 мая"],["Когда мы признались друг другу в любви?","Число и месяц"],["Моё любимое число?","Цифрой или словом"],["Какие две плюшевые игрушки я тебе подарил?","Напиши обе"],["Наше с тобой любимое животное?","Одно слово"]];
+const H=[796757935,187022266,1073749879,3530394913,133871117], L=[150,90,185,254,93,167,242,65,144,0,33,43,160,91,55,150,164,29,65,53,70,73,18,74,252,194,15,11,109,228,54,222,145,64];
+const M=["январ","феврал","март","апрел","ма","июн","июл","август","сентябр","октябр","ноябр","декабр"];
+function date(s){let m=s.match(/^(\d{1,2})\s*([а-я]+)\.?(\s*2026(\s*г(ода|\.)?)?)?$/);if(m){const i=M.findIndex((x,k)=>k==4?/^ма[йя]$/.test(m[2]):m[2].startsWith(x));return i<0?s:+m[1]+"."+(i+1)}
+m=s.match(/^(\d{1,2})[.\/\- ](\d{1,2})([.\/\- ](20)?26)?$/);return m?+m[1]+"."+ +m[2]:s}
+function norm(i,v){const s=v.toLowerCase().replace(/ё/g,"е").trim().replace(/[!.]+$/,"");
+if(i<2)return date(s);
+if(i==2)return /^(0|ноль|нуль)$/.test(s)?"0":s;
+if(i==3)return /(мишк|мишу|медвед|медвеж)/.test(s)&&/(тюлен|тюлеш)/.test(s)?"toys":s;
+return /^(кот|коты|котик|котики|кошка|кошки|котенок|котята)$/.test(s)?"cat":s}
+function hash(s){let h=2166136261;for(const c of s){h^=c.codePointAt(0);h=Math.imul(h,16777619)>>>0}return h}
+let i=0,key=[];
+const $=id=>document.getElementById(id);
+function show(){$("n").textContent="Замок "+(i+1)+" из 5";$("q").textContent=Q[i][0];$("a").value="";$("a").placeholder=Q[i][1]}
+function check(){const v=norm(i,$("a").value);if(hash(i+":"+v)!==H[i]){$("msg").textContent="Замок не поддался. Попробуй ещё раз 🖤";return}
+key.push(v);$("msg").textContent="";if(++i<5)return show();
+let x=hash(key.join("|"));const url=L.map(b=>{x^=x<<13;x>>>=0;x^=x>>>17;x^=x<<5;x>>>=0;return String.fromCharCode(b^(x&255))}).join("");
+$("box").innerHTML='<p>Ворота открыты. С Новым годом, моя любовь!</p><a class="gift">Открыть подарок</a>';document.querySelector(".gift").href=url}
+$("go").onclick=check;$("a").onkeydown=e=>{if(e.key=="Enter")check()};show();
+for(let k=0;k<30;k++){const s=document.createElement("i");s.className="s";s.textContent="•";s.style.cssText=`left:${Math.random()*98}%;animation-duration:${7+Math.random()*9}s;animation-delay:${-Math.random()*16}s`;document.body.append(s)}
+</script></body></html>
